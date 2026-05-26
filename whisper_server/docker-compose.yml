@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # 1. 数据库服务
+  postgres:
+    image: postgres:15-alpine
+    container_name: whisper-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-whisper_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_NAME:-whisper_db}
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data # 数据持久化，换服务器时把这个文件夹打包带走即可数据不丢
+
+  # 2. 数据库可视化管理面板
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: whisper-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@whisper.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD is required}
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+  # 3. FastAPI 后端服务
+  whisper-api:
+    build: ./backend
+    container_name: whisper-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data # 保留你原来的挂载，可能用于存日志或其他非关系型文件
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${DB_USER:-whisper_admin}:${DB_PASSWORD:?DB_PASSWORD is required}@postgres:5432/${DB_NAME:-whisper_db}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:1420,http://127.0.0.1:1420,tauri://localhost,http://tauri.localhost}
+      APP_HOST: ${APP_HOST:-0.0.0.0}
+      APP_PORT: ${APP_PORT:-8000}
+      HEARTBEAT_INTERVAL_SECONDS: ${HEARTBEAT_INTERVAL_SECONDS:-30}
+      HEARTBEAT_TIMEOUT_SECONDS: ${HEARTBEAT_TIMEOUT_SECONDS:-120}
+      DEVELOPMENT_MODE: ${DEVELOPMENT_MODE:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-your-email@example.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-your-email-password}
+      MAIL_FROM: ${MAIL_FROM:-your-email@example.com}
+      MAIL_SERVER: ${MAIL_SERVER:-smtp.example.com}
+    depends_on:
+      - postgres

@@ -1,0 +1,43 @@
+# Local environment
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+
+# Tauri / Rust build output
+target/
+whisper_desktop/src-tauri/target/
+
+# Runtime state and generated data
+data/
+whisper_server/data/
+whisper_server/backend/data/
+whisper_server/backend/server.log
+*.log
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+.signal_state*/
+whisper_desktop/.signal_state*/
+
+# Local editor / OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local publishing backups / screenshots
+.source-git-backups/
+login-debug-*.png
+ui-*.png
+tauri-dev.log
+
