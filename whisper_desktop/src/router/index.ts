@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
+import { shouldRequireServerSetup } from '../config/server-config.ts';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -11,6 +12,11 @@ const routes: RouteRecordRaw[] = [
     path: '/login',
     name: 'Login',
     component: () => import('../views/AuthPage.vue')
+  },
+  {
+    path: '/server-setup',
+    name: 'ServerSetup',
+    component: () => import('../views/ServerSetup.vue')
   },
   {
     path: '/register',
@@ -60,6 +66,18 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes
+});
+
+router.beforeEach((to) => {
+  const setupRequired = shouldRequireServerSetup({
+    isProduction: import.meta.env.PROD,
+  });
+
+  if (setupRequired && to.path !== '/server-setup') {
+    return '/server-setup';
+  }
+
+  return true;
 });
 
 export default router;

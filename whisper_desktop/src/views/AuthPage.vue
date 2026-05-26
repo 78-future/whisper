@@ -11,6 +11,10 @@
         <div class="card-header">
           <h1 class="card-title">欢迎回来</h1>
           <p class="card-subtitle">登录以继续使用 Whisper</p>
+          <button type="button" class="server-link" @click="router.push('/server-setup')">
+            <span class="material-symbols-outlined">dns</span>
+            <span>{{ currentServerLabel }}</span>
+          </button>
         </div>
 
         <form class="auth-form" @submit.prevent="handleLogin">
@@ -220,6 +224,7 @@ import { transitionToRegisterWindow, transitionToLoginWindowFromRegister } from 
 import { createLogger } from '../utils/logger'
 import TitleBar from '../components/TitleBar.vue'
 import SmokeEffect from '../components/SmokeEffect.vue'
+import { getRuntimeServerConfig } from '../config/server-config.ts'
 const log = createLogger('AuthPage')
 
 const router = useRouter()
@@ -229,6 +234,7 @@ const successMessage = ref('')
 const showRegister = ref(false)
 const showLoginPassword = ref(false)
 const showRegPassword = ref(false)
+const currentServerLabel = computed(() => getRuntimeServerConfig().apiBaseUrl.replace(/^https?:\/\//, ''))
 
 // Forgot password state
 const showForgotPassword = ref(false)
@@ -560,6 +566,31 @@ onUnmounted(() => {
   font-size: var(--whisper-fs-body-md);
   line-height: var(--whisper-lh-body-md);
   color: var(--whisper-on-surface-variant);
+}
+
+.server-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 6px;
+  margin-top: 12px;
+  border: 1px solid var(--whisper-outline-variant);
+  border-radius: var(--whisper-radius-full);
+  padding: 7px 12px;
+  background: rgba(32, 31, 31, 0.82);
+  color: var(--whisper-on-surface-variant);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.server-link span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-link .material-symbols-outlined {
+  font-size: 17px;
 }
 
 .auth-form {

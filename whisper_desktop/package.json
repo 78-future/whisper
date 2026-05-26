@@ -1,12 +1,13 @@
 {
   "name": "whisper-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "test:contract": "tsx --test test/api-contract.test.ts",
+    "test:config": "tsx --test test/server-config.test.ts",
     "test:signal": "tsx --test test/signal-runtime.test.ts",
     "preview": "vite preview",
     "tauri": "tauri"

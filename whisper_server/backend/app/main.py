@@ -43,7 +43,13 @@ def get_allowed_origins() -> list[str]:
     if CORS_ORIGINS:
         return CORS_ORIGINS
 
-    return ["http://localhost:1420", "http://127.0.0.1:1420"]
+    return [
+        "http://localhost:1420",
+        "http://127.0.0.1:1420",
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+        "tauri://localhost",
+    ]
 
 async def reset_all_users_offline(db: AsyncSession):
     """重置所有用户状态为离线

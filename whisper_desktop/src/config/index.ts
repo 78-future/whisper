@@ -1,10 +1,14 @@
+import {
+  getRuntimeServerConfig,
+} from './server-config.ts';
+
 const viteEnv = import.meta.env as Record<string, string | undefined>;
 const processEnv =
   typeof globalThis !== 'undefined' && 'process' in globalThis
     ? ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {})
     : {};
 
-const getEnvVar = (key, defaultValue) => {
+const getEnvVar = (key: string, defaultValue: string) => {
   return viteEnv[key] || processEnv[key] || defaultValue;
 };
 
@@ -12,52 +16,52 @@ const isProduction = () => {
   return viteEnv.MODE === 'production' || processEnv.NODE_ENV === 'production';
 };
 
-// 统一配置管理
+const runtimeServer = getRuntimeServerConfig({
+  apiBaseUrl: getEnvVar('VITE_API_BASE_URL', 'http://127.0.0.1:8000'),
+  wsBaseUrl: getEnvVar('VITE_WS_BASE_URL', 'ws://127.0.0.1:8000'),
+  signalRuntimeUrl: getEnvVar('VITE_SIGNAL_RUNTIME_URL', 'http://127.0.0.1:8765'),
+});
+
 const config = {
-  // API配置
   api: {
-    baseUrl: getEnvVar('VITE_API_BASE_URL', '/api/v1'),
-    baseURL: getEnvVar('VITE_API_BASE_URL', '/api/v1'), // 兼容性
+    baseUrl: `${runtimeServer.apiBaseUrl}/api/v1`,
+    baseURL: `${runtimeServer.apiBaseUrl}/api/v1`,
     timeout: 10000,
     retryAttempts: 3,
-    retryDelay: 1000
+    retryDelay: 1000,
   },
 
-  // WebSocket配置
   websocket: {
-    url: getEnvVar('VITE_WS_URL', 'ws://localhost:8000/ws'),
+    url: `${runtimeServer.wsBaseUrl}/ws`,
     reconnectInterval: 3000,
     maxReconnectAttempts: 5,
-    heartbeatInterval: 30000
+    heartbeatInterval: 30000,
   },
 
-  // P2P配置
   p2p: {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
+      { urls: 'stun:stun1.l.google.com:19302' },
     ],
     connectionTimeout: 10000,
     dataChannelOptions: {
       ordered: true,
-      maxRetransmits: 3
+      maxRetransmits: 3,
     },
     capabilities: {
       video: true,
       audio: true,
       file_transfer: true,
-      screen_share: false
-    }
+      screen_share: false,
+    },
   },
 
-  // 缓存配置
   cache: {
-    userStatusTTL: 30000, // 30秒
+    userStatusTTL: 30000,
     messageHistoryLimit: 100,
-    offlineMessageLimit: 50
+    offlineMessageLimit: 50,
   },
 
-  // 日志配置
   logging: {
     level: isProduction() ? 'error' : 'debug',
     modules: {
@@ -66,16 +70,15 @@ const config = {
       api: true,
       messaging: true,
       status: true,
-      presence: true
-    }
+      presence: true,
+    },
   },
 
-  // 安全配置
   security: {
-    tokenRefreshThreshold: 300000, // 5分钟
+    tokenRefreshThreshold: 300000,
     maxLoginAttempts: 5,
-    lockoutDuration: 900000 // 15分钟
-  }
+    lockoutDuration: 900000,
+  },
 };
 
 export default config;

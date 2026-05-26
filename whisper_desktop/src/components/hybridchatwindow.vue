@@ -441,6 +441,11 @@ import { getMessagesWithFriend, waitForDatabase } from '@/client_db/database';
 import localMessageService from '@/services/localMessageService.ts';
 import { hybridApi } from '@/api/hybrid-api';
 import { normalizeMessageHistory } from '@/utils/api-contract.ts';
+import {
+  getApiRootUrl,
+  getApiBaseUrl as getApiPrefixUrl,
+  getApiV1BaseUrl,
+} from '@/config/server-config.ts';
 import HybridMessageInput from './hybridmessageinput.vue';
 import CallTypeSelector from './CallTypeSelector.vue';
 import { getChinaTimeISO, formatTimestamp as formatChinaTimestamp, generateTempMessageId } from '../utils/timeUtils';
@@ -1709,7 +1714,7 @@ async function handleHideDecryptResult() {
     
     // 保存收回解密状态到数据库
     try {
-      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+      const API_BASE_URL = getApiPrefixUrl();
       await fetch(`${API_BASE_URL}/v1/local-storage/messages/${message.id}/field`, {
         method: 'PUT',
         headers: {
@@ -1822,7 +1827,7 @@ async function extractHiddenMessage(message) {
       
       // 更新数据库中的收回解密状态
       try {
-        const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+        const API_BASE_URL = getApiPrefixUrl();
         await fetch(`${API_BASE_URL}/v1/local-storage/messages/${message.id}/field`, {
           method: 'PUT',
           headers: {
@@ -1877,8 +1882,7 @@ function getImageUrl(filePath) {
 }
 
 function getApiBaseUrl() {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
-  return `${baseUrl.replace(/\/$/, '')}/api/v1`;
+  return getApiV1BaseUrl();
 }
 
 // 图片放大模态框相关函数
@@ -1910,12 +1914,12 @@ function getAvatarUrl(avatarPath) {
   
   // 如果是API相对路径（以/api开头），拼接基础URL
   if (avatarPath.startsWith('/api/')) {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+    const baseUrl = getApiRootUrl();
     return `${baseUrl}${avatarPath}`;
   }
   
   // 其他相对路径，拼接API基础URL
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+  const baseUrl = getApiRootUrl();
   return `${baseUrl}${avatarPath.startsWith('/') ? '' : '/'}${avatarPath}`;
 }
 

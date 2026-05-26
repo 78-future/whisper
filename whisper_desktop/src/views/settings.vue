@@ -24,6 +24,13 @@
         <div class="settings-section">
           <h2>连接设置</h2>
           <div class="setting-item">
+            <label>Whisper 服务器</label>
+            <div class="server-setting-row">
+              <span>{{ serverAddress }}</span>
+              <button @click="openServerSetup" class="action-btn">更换服务器</button>
+            </div>
+          </div>
+          <div class="setting-item">
             <label class="checkbox-label">
               <input v-model="connectionSettings.preferP2P" type="checkbox" />
               <span>优先使用P2P连接</span>
@@ -93,6 +100,7 @@ import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { hybridStore } from '../store/hybrid-store';
 import { createLogger } from '../utils/logger';
+import { getRuntimeServerConfig } from '../config/server-config.ts';
 const log = createLogger('Settings');
 
 const router = useRouter();
@@ -116,6 +124,8 @@ const notificationSettings = reactive({
 const securitySettings = reactive({
   enableE2E: true
 });
+
+const serverAddress = ref(getRuntimeServerConfig().apiBaseUrl);
 
 onMounted(() => {
   // 检查是否是开发模式
@@ -154,6 +164,10 @@ function loadSettings() {
 
 function openSteganography() {
   router.push('/steganography');
+}
+
+function openServerSetup() {
+  router.push('/server-setup');
 }
 
 function saveSettings() {
@@ -326,6 +340,21 @@ function goBack() {
 
 .setting-input:focus {
   border-bottom: 2px solid var(--whisper-primary);
+}
+
+.server-setting-row {
+  display: flex;
+  align-items: center;
+  gap: var(--whisper-md);
+  min-width: 0;
+}
+
+.server-setting-row span {
+  max-width: 300px;
+  overflow: hidden;
+  color: var(--whisper-on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .action-btn {

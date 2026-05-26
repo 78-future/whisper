@@ -60,6 +60,41 @@ Stop all local Whisper services:
 .\scripts\stop.ps1
 ```
 
+## Three-Device Testing
+
+For a real LAN test, use one machine as the backend server and install the Release desktop app on the two client machines.
+
+On the server machine:
+
+```powershell
+.\scripts\setup.ps1
+.\scripts\start-server.ps1
+```
+
+`start-server.ps1` listens on `0.0.0.0:8000`, so other machines on the same network can reach it. Find the server IP with:
+
+```powershell
+Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.IPv4Address } | Select-Object -ExpandProperty IPv4Address
+```
+
+On each client machine:
+
+1. Install the Windows Release package.
+2. Open Whisper.
+3. Enter the real server IP, for example `192.168.1.20`.
+4. Click **Test connection**.
+5. Click **Save and continue**.
+6. Log in with different accounts.
+
+The app derives these runtime addresses from the IP:
+
+```text
+API:       http://SERVER_IP:8000
+WebSocket: ws://SERVER_IP:8000
+```
+
+The saved server setting lives in the user's local app storage. To change it later, use **Server settings** on the login page or **Change server** in settings.
+
 ## Manual Startup
 
 Backend:
@@ -67,6 +102,13 @@ Backend:
 ```powershell
 cd whisper_server\backend
 .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+LAN backend:
+
+```powershell
+cd whisper_server\backend
+.\venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Alice Signal bridge:
@@ -120,17 +162,25 @@ The MSI installer is generated under:
 whisper_desktop\src-tauri\target\release\bundle\msi\
 ```
 
+The NSIS setup executable is generated under:
+
+```text
+whisper_desktop\src-tauri\target\release\bundle\nsis\
+```
+
 ## Encryption Notes
 
 Text messages are encrypted before being sent to the backend. The backend stores a Signal envelope in `encryptedContent` and does not need plaintext to relay or persist the message.
 
-For browser and Tauri development, the client currently prefers the local HTTP Signal bridge (`scripts/signal_bridge.py`) so both Alice and Bob use the same Signal implementation. The Tauri Rust Signal commands remain available as a fallback, but the bridge path is the verified interoperable path for local two-user testing.
+For browser development, the client uses the local HTTP Signal bridge (`scripts/signal_bridge.py`). The installed Tauri desktop app can fall back to its bundled Rust Signal runtime when no local HTTP bridge is running.
 
 File and image uploads are sent through the upload API and are not currently Signal-encrypted.
 
 ## Configuration
 
-The helper scripts use relative paths from the repository root. If you deploy the backend to another host, set these frontend environment variables before starting the desktop client:
+The helper scripts use relative paths from the repository root. Installed Release clients use the server setup screen, so users do not need to edit paths or rebuild the app.
+
+For development builds, you can still override the backend with environment variables before starting the desktop client:
 
 ```powershell
 $env:VITE_API_BASE_URL='http://your-backend-host:8000'
@@ -146,6 +196,7 @@ Useful checks:
 ```powershell
 cd whisper_desktop
 npm run test:contract
+npm run test:config
 npm run test:signal
 npm run build
 npm run tauri -- build --no-bundle
@@ -154,6 +205,5 @@ npm run tauri -- build --no-bundle
 Backend smoke check:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/v1/ping
+Invoke-WebRequest http://127.0.0.1:8000/docs
 ```
-

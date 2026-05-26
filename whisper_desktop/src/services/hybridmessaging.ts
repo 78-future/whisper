@@ -13,6 +13,7 @@ import {
 import { EncryptionError } from '../utils/error-handler.ts';
 import { sendQueue } from './message-send-queue.ts';
 import Logger, { createLogger } from '@/utils/logger.ts';
+import { getApiBaseUrl } from '@/config/server-config.ts';
 
 const log = createLogger('HybridMessaging');
 
@@ -2259,7 +2260,7 @@ class HybridMessaging {
       
       
       try {
-        const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+        const API_BASE_URL = getApiBaseUrl();
         const response = await fetch(`${API_BASE_URL}/v1/messages`, {
           method: 'POST',
           headers: {
@@ -2589,7 +2590,7 @@ class HybridMessaging {
      
      
      try {
-       const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+       const API_BASE_URL = getApiBaseUrl();
        const response = await fetch(`${API_BASE_URL}/v1/messages`, {
          method: 'POST',
          headers: {

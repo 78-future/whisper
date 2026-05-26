@@ -1,3 +1,5 @@
+import { readServerConfig } from '../config/server-config.ts';
+
 export interface SignalPreKey {
   keyId: number;
   publicKey: string;
@@ -78,6 +80,8 @@ function normalizeUserId(userId: number | string): number {
 }
 
 function defaultSignalRuntimeUrl(): string {
+  const savedUrl = readServerConfig()?.signalRuntimeUrl;
+  if (savedUrl) return savedUrl;
   const envUrl = import.meta.env?.VITE_SIGNAL_RUNTIME_URL;
   if (envUrl) return envUrl;
   return 'http://127.0.0.1:8765';

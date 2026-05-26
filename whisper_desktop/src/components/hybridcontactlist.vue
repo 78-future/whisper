@@ -66,6 +66,7 @@ import { extractPaginatedItems, normalizeMessageHistory } from '../utils/api-con
 import { waitForDatabase, getMessagesWithFriend } from '../client_db/database.ts'
 import AddContactModal from './addcontactmodal.vue'
 import { createLogger } from '../utils/logger'
+import { getApiRootUrl } from '../config/server-config.ts'
 const log = createLogger('HybridContactList')
 
 const emit = defineEmits(['contact-selected', 'show-friend-profile']);
@@ -236,11 +237,11 @@ function getAvatarUrl(avatarPath) {
   }
   // 如果是API相对路径（以/api开头），拼接基础URL
   if (avatarPath.startsWith('/api/')) {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+    const baseUrl = getApiRootUrl()
     return `${baseUrl}${avatarPath}`
   }
   // 其他相对路径，拼接API基础URL
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+  const baseUrl = getApiRootUrl()
   return `${baseUrl}${avatarPath.startsWith('/') ? '' : '/'}${avatarPath}`
 }
 

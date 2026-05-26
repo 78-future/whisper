@@ -8,6 +8,7 @@ Push-Location $Desktop
 $env:Path = "$CargoBin;$env:Path"
 
 npm run test:contract
+npm run test:config
 npm run test:signal
 npm run tauri -- build
 
