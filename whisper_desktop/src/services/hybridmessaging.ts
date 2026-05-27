@@ -14,6 +14,7 @@ import { EncryptionError } from '../utils/error-handler.ts';
 import { sendQueue } from './message-send-queue.ts';
 import Logger, { createLogger } from '@/utils/logger.ts';
 import { getApiBaseUrl } from '@/config/server-config.ts';
+import { getIceServers } from '@/config/ice-servers.ts';
 
 const log = createLogger('HybridMessaging');
 
@@ -536,10 +537,7 @@ class HybridMessaging {
       try {
         // 创建WebRTC连接
         const peerConnection = new RTCPeerConnection({
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' }
-          ]
+          iceServers: getIceServers()
         });
 
         // 监听连接状态变化
@@ -676,10 +674,7 @@ class HybridMessaging {
     try {
       const fromUserId = data.from;
       const peerConnection = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
+        iceServers: getIceServers()
       });
       this.peerConnections.set(fromUserId, peerConnection);
 
@@ -1374,11 +1369,7 @@ class HybridMessaging {
       this.voiceCallState.audioContext = audioContext;
       
       const peerConnection = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ],
+        iceServers: getIceServers(),
         iceCandidatePoolSize: 10
       });
       
@@ -1549,11 +1540,7 @@ class HybridMessaging {
       this.videoCallState.audioContext = audioContext;
       
       const peerConnection = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ],
+        iceServers: getIceServers(),
         iceCandidatePoolSize: 10
       });
       
@@ -1716,11 +1703,7 @@ class HybridMessaging {
       this.voiceCallState.audioContext = audioContext;
       
       const peerConnection = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ],
+        iceServers: getIceServers(),
         iceCandidatePoolSize: 10
       });
       
@@ -1897,11 +1880,7 @@ class HybridMessaging {
       this.videoCallState.audioContext = audioContext;
       
       const peerConnection = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ],
+        iceServers: getIceServers(),
         iceCandidatePoolSize: 10
       });
       

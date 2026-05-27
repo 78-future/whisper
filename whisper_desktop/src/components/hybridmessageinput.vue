@@ -68,6 +68,7 @@
 <script setup>
 import { ref, computed, nextTick } from 'vue'
 import { createLogger } from '../utils/logger'
+import { getApiRootUrl } from '../config/server-config.ts'
 const log = createLogger('HybridMessageInput')
 
 const props = defineProps({
@@ -174,7 +175,7 @@ async function handleSteganographyUpload(file) {
     formData.append('secret_message', message.value.trim())
     formData.append('password', 'default_password')
 
-    const API_BASE_URL = '/api'
+    const API_BASE_URL = `${getApiRootUrl()}/api`
     const response = await fetch(`${API_BASE_URL}/steganography/embed`, {
       method: 'POST',
       body: formData

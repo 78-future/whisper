@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -38,7 +38,10 @@ test('Signal runtime encrypts and decrypts messages with persisted sessions', as
   const port = 18765 + Math.floor(Math.random() * 1000);
   const baseUrl = `http://127.0.0.1:${port}`;
   const bridgePath = resolve(process.cwd(), 'scripts/signal_bridge.py');
-  const python = process.env.SIGNAL_BRIDGE_PYTHON || 'python';
+  const localVenvPython = process.platform === 'win32'
+    ? resolve(process.cwd(), '..', 'whisper_server', 'backend', 'venv', 'Scripts', 'python.exe')
+    : resolve(process.cwd(), '..', 'whisper_server', 'backend', 'venv', 'bin', 'python');
+  const python = process.env.SIGNAL_BRIDGE_PYTHON || (existsSync(localVenvPython) ? localVenvPython : 'python');
 
   const bridge = spawn(
     python,
@@ -47,7 +50,7 @@ test('Signal runtime encrypts and decrypts messages with persisted sessions', as
       cwd: process.cwd(),
       env: {
         ...process.env,
-        PYTHONPATH: resolve(process.cwd(), '..', 'whisper_encryption'),
+        PYTHONPATH: resolve(process.cwd(), 'scripts'),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     },

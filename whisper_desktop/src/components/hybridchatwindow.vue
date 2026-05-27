@@ -22,6 +22,12 @@
           </div>
         </div>
       </div>
+
+      <div v-if="contact" class="action-buttons">
+        <button class="action-btn" type="button" title="发起通话" @click="showCallTypeSelector">
+          <span class="material-symbols-outlined">call</span>
+        </button>
+      </div>
       
       <div v-else class="no-contact">
         <p>请选择一个联系人开始聊天</p>
@@ -2085,6 +2091,10 @@ function hideToast() {
   align-items: center;
   justify-content: center;
   transition: background 0.15s, color 0.15s;
+}
+
+.action-btn .material-symbols-outlined {
+  font-size: 20px;
 }
 
 .action-btn:hover:not(:disabled) {

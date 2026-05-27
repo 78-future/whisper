@@ -16,6 +16,7 @@ from starlette.status import HTTP_500_INTERNAL_SERVER_ERROR
 # 加载环境变量
 load_dotenv()
 
+from .api.steganography import router as steganography_router
 from .api.v1.routers import api_routers as routers_v1
 from .api.ws.events import websocket_endpoint
 from .api.ws.manager import ConnectionManager, manager
@@ -116,6 +117,7 @@ app.add_middleware(
 
 # 注册API路由
 app.include_router(routers_v1)
+app.include_router(steganography_router)
 
 
 app.mount("/static", StaticFiles(directory=str(UPLOADS_DIR)), name="static")

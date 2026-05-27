@@ -116,6 +116,7 @@
 <script>
 import axios from 'axios'
 import { createLogger } from '../utils/logger'
+import { getApiRootUrl } from '../config/server-config.ts'
 const log = createLogger('SteganographyPanel')
 
 export default {
@@ -166,7 +167,7 @@ export default {
         formData.append('secret_message', this.secretMessage)
         formData.append('password', this.password)
 
-        const API_BASE_URL = '/api';
+        const API_BASE_URL = `${getApiRootUrl()}/api`;
         const response = await axios.post(`${API_BASE_URL}/steganography/embed`, formData, {
           headers: {
             'Content-Type': 'multipart/form-data'
@@ -208,7 +209,7 @@ export default {
         formData.append('image', this.extractImage)
         formData.append('password', this.extractPassword)
 
-        const API_BASE_URL = '/api';
+        const API_BASE_URL = `${getApiRootUrl()}/api`;
         const response = await axios.post(`${API_BASE_URL}/steganography/extract`, formData, {
           headers: {
             'Content-Type': 'multipart/form-data'

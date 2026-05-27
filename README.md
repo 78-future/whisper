@@ -12,28 +12,34 @@ scripts/             Portable helper scripts for local development and packaging
 
 ## Requirements
 
-- Windows 10/11
+- Windows 10/11 or macOS
 - Python 3.11+
 - Node.js 20+
 - Rust via rustup, with `cargo` available in your shell
-- Microsoft WebView2 Runtime
+- Microsoft WebView2 Runtime on Windows
 
-The app can be adapted for macOS/Linux, but the helper scripts in this repo are PowerShell scripts intended for Windows.
+The root `npm run ...` commands are cross-platform and work on both macOS and Windows. The PowerShell scripts under `scripts/*.ps1` are kept for Windows users who prefer the original workflow.
 
 ## Quick Start
 
-Open PowerShell in the repository root.
+Open a terminal in the repository root.
 
 Install dependencies:
 
-```powershell
-.\scripts\setup.ps1
+```bash
+npm run setup
 ```
 
 Start the backend, two Signal bridges, Bob's browser frontend, and Alice's Tauri desktop app:
 
-```powershell
-.\scripts\start-dev.ps1
+```bash
+npm run start:dev
+```
+
+If Rust/Cargo is not installed yet and you only want the browser development frontend, run:
+
+```bash
+npm run start:dev -- --web-only
 ```
 
 Default local addresses:
@@ -56,8 +62,8 @@ bob   / bob123456
 
 Stop all local Whisper services:
 
-```powershell
-.\scripts\stop.ps1
+```bash
+npm run stop
 ```
 
 ## Three-Device Testing
@@ -66,20 +72,28 @@ For a real LAN test, use one machine as the backend server and install the Relea
 
 On the server machine:
 
-```powershell
-.\scripts\setup.ps1
-.\scripts\start-server.ps1
+```bash
+npm run setup
+npm run start:server
 ```
 
-`start-server.ps1` listens on `0.0.0.0:8000`, so other machines on the same network can reach it. Find the server IP with:
+`start:server` listens on `0.0.0.0:8000`, so other machines on the same network can reach it.
+
+Find the server IP on Windows with:
 
 ```powershell
 Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.IPv4Address } | Select-Object -ExpandProperty IPv4Address
 ```
 
+Find the server IP on macOS with:
+
+```bash
+ipconfig getifaddr en0
+```
+
 On each client machine:
 
-1. Install the Windows Release package.
+1. Install the Release package for that operating system.
 2. Open Whisper.
 3. Enter the real server IP, for example `192.168.1.20`.
 4. Click **Test connection**.
@@ -99,73 +113,72 @@ The saved server setting lives in the user's local app storage. To change it lat
 
 Backend:
 
-```powershell
-cd whisper_server\backend
-.\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```bash
+cd whisper_server/backend
+./venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 LAN backend:
 
-```powershell
-cd whisper_server\backend
-.\venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```bash
+cd whisper_server/backend
+./venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Alice Signal bridge:
 
-```powershell
+```bash
 cd whisper_desktop
-..\whisper_server\backend\venv\Scripts\python.exe scripts\signal_bridge.py serve --host 127.0.0.1 --port 8765 --state-dir .signal_state_alice
+../whisper_server/backend/venv/bin/python scripts/signal_bridge.py serve --host 127.0.0.1 --port 8765 --state-dir .signal_state_alice
 ```
 
 Bob Signal bridge:
 
-```powershell
+```bash
 cd whisper_desktop
-..\whisper_server\backend\venv\Scripts\python.exe scripts\signal_bridge.py serve --host 127.0.0.1 --port 8766 --state-dir .signal_state_bob
+../whisper_server/backend/venv/bin/python scripts/signal_bridge.py serve --host 127.0.0.1 --port 8766 --state-dir .signal_state_bob
 ```
 
 Bob browser frontend:
 
-```powershell
+```bash
 cd whisper_desktop
-$env:VITE_API_BASE_URL='http://127.0.0.1:8000'
-$env:VITE_WS_BASE_URL='ws://127.0.0.1:8000'
-$env:VITE_SIGNAL_RUNTIME_URL='http://127.0.0.1:8766'
+export VITE_API_BASE_URL='http://127.0.0.1:8000'
+export VITE_WS_BASE_URL='ws://127.0.0.1:8000'
+export VITE_SIGNAL_RUNTIME_URL='http://127.0.0.1:8766'
 npm run dev -- --host 127.0.0.1 --port 1421
 ```
 
 Alice Tauri desktop:
 
-```powershell
+```bash
 cd whisper_desktop
 npm run tauri -- dev
 ```
 
+On Windows manual commands, use `\` path separators, `.\venv\Scripts\python.exe`, and `$env:NAME='value'` for environment variables. The root `npm run ...` commands avoid these differences.
+
 ## Build
 
-Run checks and create a Windows desktop bundle:
+Run checks and create a desktop bundle for the current operating system:
 
-```powershell
-.\scripts\build-release.ps1
+```bash
+npm run build:release
 ```
 
-The Windows executable is generated under:
+Windows outputs include:
 
 ```text
 whisper_desktop\src-tauri\target\release\whisper-desktop.exe
-```
-
-The MSI installer is generated under:
-
-```text
 whisper_desktop\src-tauri\target\release\bundle\msi\
+whisper_desktop\src-tauri\target\release\bundle\nsis\
 ```
 
-The NSIS setup executable is generated under:
+macOS outputs are generated under:
 
 ```text
-whisper_desktop\src-tauri\target\release\bundle\nsis\
+whisper_desktop/src-tauri/target/release/bundle/macos/
+whisper_desktop/src-tauri/target/release/bundle/dmg/
 ```
 
 ## Encryption Notes
@@ -188,22 +201,56 @@ $env:VITE_WS_BASE_URL='ws://your-backend-host:8000'
 ```
 
 For public deployment, use HTTPS/WSS and a production database instead of local SQLite.
+For WebRTC outside a simple LAN, provide TURN configuration before building the release app:
+
+```bash
+export VITE_ICE_SERVERS_JSON='[
+  {"urls":"stun:stun.l.google.com:19302"},
+  {"urls":"turn:chat.example.com:3478","username":"whisper","credential":"turn-password"}
+]'
+```
+
+## Cross-Platform Commands
+
+Run these from the repository root:
+
+```bash
+npm run setup          # install backend Python deps and desktop Node deps
+npm run start:server   # LAN backend on 0.0.0.0:8000
+npm run start:dev      # local backend, Signal bridges, browser frontend, Tauri dev app
+npm run stop           # stop common Whisper development ports
+npm run test           # frontend tests, frontend production build, backend pytest
+npm run test:e2e:report # browser/Tauri-style local E2E report with screenshots
+npm run check:lan -- 192.168.1.20 # validate a real LAN server from a client
+npm run check:media:real # validate real camera/microphone permission and capture
+npm run check:windows # validate Windows prerequisites on a Windows host
+npm run verify:smtp    # send a real SMTP verification email
+npm run test:load      # concurrent users/messages pressure test
+npm run test:stability # long-running backend availability watch
+npm run build:release  # Tauri release build for the current OS
+```
+
+Release artifacts are OS-specific. Build Windows installers on Windows, and build macOS app bundles on macOS.
+
+Windows release outputs:
+
+```text
+whisper_desktop\src-tauri\target\release\whisper-desktop.exe
+whisper_desktop\src-tauri\target\release\bundle\msi\
+whisper_desktop\src-tauri\target\release\bundle\nsis\
+```
 
 ## Validation
 
 Useful checks:
 
-```powershell
-cd whisper_desktop
-npm run test:contract
-npm run test:config
-npm run test:signal
-npm run build
-npm run tauri -- build --no-bundle
+```bash
+npm run test
+npm run test:e2e:report
 ```
 
 Backend smoke check:
 
-```powershell
-Invoke-WebRequest http://127.0.0.1:8000/docs
+```bash
+curl -I http://127.0.0.1:8000/docs
 ```

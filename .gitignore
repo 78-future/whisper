@@ -37,7 +37,7 @@ Thumbs.db
 
 # Local publishing backups / screenshots
 .source-git-backups/
+test-reports/
 login-debug-*.png
 ui-*.png
 tauri-dev.log
-

@@ -1,0 +1,25 @@
+{
+  "name": "whisper-monorepo",
+  "private": true,
+  "version": "0.1.1",
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "start:server": "node scripts/start-server.mjs",
+    "start:dev": "node scripts/start-dev.mjs",
+    "stop": "node scripts/stop.mjs",
+    "test": "node scripts/test.mjs",
+    "test:e2e:report": "node scripts/e2e-report.mjs",
+    "check:lan": "node scripts/lan-check.mjs",
+    "check:media": "node scripts/media-preflight.mjs",
+    "check:media:real": "node scripts/media-preflight.mjs --real",
+    "check:windows": "node scripts/windows-preflight.mjs",
+    "verify:smtp": "node scripts/verify-smtp.mjs",
+    "test:load": "node scripts/load-test.mjs",
+    "test:stability": "node scripts/stability-watch.mjs",
+    "build:release": "node scripts/build-release.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.60.0"
+  }
+}

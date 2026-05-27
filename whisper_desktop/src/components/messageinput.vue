@@ -81,6 +81,7 @@
 
 <script setup>
 import { ref, nextTick, computed } from 'vue';
+import { getApiRootUrl } from '../config/server-config.ts'
 import { createLogger } from '../utils/logger';
 const log = createLogger('MessageInput');
 
@@ -209,7 +210,7 @@ async function handleImageSelect(event) {
     formData.append('password', 'default_password'); // 可以后续改为用户设置的密码
     
     // 发送到隐写术API
-    const API_BASE_URL = '/api';
+    const API_BASE_URL = `${getApiRootUrl()}/api`;
         const response = await fetch(`${API_BASE_URL}/steganography/embed`, {
       method: 'POST',
       body: formData

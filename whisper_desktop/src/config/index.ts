@@ -1,6 +1,7 @@
 import {
   getRuntimeServerConfig,
 } from './server-config.ts';
+import { getIceServers } from './ice-servers.ts';
 
 const viteEnv = import.meta.env as Record<string, string | undefined>;
 const processEnv =
@@ -39,10 +40,7 @@ const config = {
   },
 
   p2p: {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-    ],
+    iceServers: getIceServers(),
     connectionTimeout: 10000,
     dataChannelOptions: {
       ordered: true,

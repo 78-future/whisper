@@ -3,23 +3,45 @@ import ssl
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from pydantic import EmailStr
-from typing import List
 import os
-from pathlib import Path
 import logging
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import time
 
+try:
+    import certifi
+except ImportError:
+    certifi = None
+
 # 开发模式标志 - 设置为false启用真实邮件发送
 DEVELOPMENT_MODE = os.getenv("DEVELOPMENT_MODE", "false").lower() == "true"
 
-# 邮件配置
-MAIL_USERNAME = os.getenv("MAIL_USERNAME", "future_234@qq.com")
-MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "your_qq_auth_code")
-MAIL_FROM = os.getenv("MAIL_FROM", "future_234@qq.com")
-MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.qq.com")
-MAIL_PORT = 465
+# 邮件配置。生产环境必须通过环境变量显式配置，避免把个人邮箱写死到服务里。
+MAIL_USERNAME = os.getenv("MAIL_USERNAME", "")
+MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
+MAIL_FROM = os.getenv("MAIL_FROM", MAIL_USERNAME)
+MAIL_SERVER = os.getenv("MAIL_SERVER", "")
+MAIL_PORT = int(os.getenv("MAIL_PORT", "465"))
+MAIL_USE_SSL = os.getenv("MAIL_USE_SSL", "true").lower() == "true"
+MAIL_USE_STARTTLS = os.getenv("MAIL_USE_STARTTLS", "false").lower() == "true"
+MAIL_TIMEOUT_SECONDS = float(os.getenv("MAIL_TIMEOUT_SECONDS", "20"))
+
+
+def validate_mail_config() -> None:
+    """校验真实 SMTP 发送所需配置。"""
+    missing = [
+        key
+        for key, value in {
+            "MAIL_USERNAME": MAIL_USERNAME,
+            "MAIL_PASSWORD": MAIL_PASSWORD,
+            "MAIL_FROM": MAIL_FROM,
+            "MAIL_SERVER": MAIL_SERVER,
+        }.items()
+        if not value
+    ]
+    if missing:
+        raise RuntimeError(f"SMTP配置不完整，缺少环境变量: {', '.join(missing)}")
 
 def _send_email_sync(email: str, verification_code: str, username: str):
     """同步发送邮件函数"""
@@ -53,15 +75,30 @@ def _send_email_sync(email: str, verification_code: str, username: str):
     message.attach(part)
     
     # 创建SSL上下文
-    context = ssl.create_default_context()
+    context = ssl.create_default_context(cafile=certifi.where() if certifi else None)
     
     # 重试机制
     max_retries = 3
     for attempt in range(max_retries):
         server = None
         try:
+            validate_mail_config()
             logging.info(f"第{attempt + 1}次尝试连接到SMTP服务器 {MAIL_SERVER}:{MAIL_PORT}")
-            server = smtplib.SMTP_SSL(MAIL_SERVER, MAIL_PORT, context=context)
+            if MAIL_USE_SSL:
+                server = smtplib.SMTP_SSL(
+                    MAIL_SERVER,
+                    MAIL_PORT,
+                    timeout=MAIL_TIMEOUT_SECONDS,
+                    context=context,
+                )
+            else:
+                server = smtplib.SMTP(
+                    MAIL_SERVER,
+                    MAIL_PORT,
+                    timeout=MAIL_TIMEOUT_SECONDS,
+                )
+                if MAIL_USE_STARTTLS:
+                    server.starttls(context=context)
             logging.info("SMTP连接成功，正在登录...")
             server.login(MAIL_USERNAME, MAIL_PASSWORD)
             logging.info("SMTP登录成功，正在发送邮件...")
